@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Login</title>
+    <style>
+        /* Modern, responsive styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 320px;
+        }
+        h2, h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #welcome-section {
+            display: none; /* Hidden by default */
+        }
+        .success-text {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="login-section">
+        <h2>Welcome Back</h2>
+        <p>Sign in securely using your device's biometrics.</p>
+        <button id="biometric-login-btn">Login with Fingerprint / Face</button>
+    </div>
+
+    <div class="container" id="welcome-section">
+        <h1 class="success-text" id="greeting-message">Hello!</h1>
+        <p>You have successfully logged in.</p>
+    </div>
+
+    <script>
+        document.getElementById('biometric-login-btn').addEventListener('click', async () => {
+            try {
+                // 1. In a production app, you MUST fetch a secure challenge from your backend here.
+                // Example: const challengeFromServer = await fetch('/generate-challenge').then(res => res.json());
+                
+                // For this frontend-only demonstration, we are generating a dummy challenge
+                const dummyChallenge = new Uint8Array(32); 
+                window.crypto.getRandomValues(dummyChallenge);
+
+                // 2. Setup the WebAuthn request options
+                const publicKeyCredentialRequestOptions = {
+                    challenge: dummyChallenge,
+                    timeout: 60000,
+                    userVerification: "required" // This forces the device to ask for fingerprint/FaceID
+                };
+
+                // 3. Trigger the device's biometric scanner
+                const assertion = await navigator.credentials.get({
+                    publicKey: publicKeyCredentialRequestOptions
+                });
+
+                // 4. In a production app, send the 'assertion' to your backend for verification here.
+                // Example: await fetch('/verify-login', { method: 'POST', body: assertion });
+
+                // 5. If successful, hide the login container and show the "Hello" container
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('welcome-section').style.display = 'block';
+                
+            } catch (error) {
+                console.error("Biometric login failed or was canceled:", error);
+                alert("Login failed or your device does not support WebAuthn. Please check the browser console for details.");
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAP | Faculty Leave Approval Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <!-- LANDING / LOGIN VIEW -->
+    <div class="main-container" id="home-view">
+        <div class="logo-container" id="logo-el">
+            <div class="orbit orbit-1"><div class="planet p1"></div></div>
+            <div class="orbit orbit-2"><div class="planet p2"></div></div>
+            <div class="orbit orbit-3"><div class="planet p3"></div></div>
+            <div class="sun-core">
+                <span class="core-letter">☀</span>
+            </div>
+            <div class="sun-rays"></div>
+        </div>
+
+        <div class="title-group" id="title-el">
+            <h1 class="main-title">FLAP</h1>    
+            <div class="subtitle">Faculty Leave Approval Platform</div>
+        </div>
+
+        <button class="login-trigger" onclick="toggleModal(true)">
+            Login
+        </button>
+    </div>
+
+    <!-- EMPLOYEE DASHBOARD VIEW -->
+    <div class="dashboard-container" id="dashboard-view">
+
+        <!-- MAIN AREA: header + content stacked vertically -->
+        <div class="dash-main">
+        <div class="dash-header">
+            <div class="header-left">
+                <div class="brand">FLAP <span class="badge">EMPLOY</span></div>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-moon theme-icon"></i>
+                </button>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-controls">
+                    <img id="emp-avatar-sm" class="user-avatar-sm" src="" alt="Profile Photo">
+                    <span id="user-display-name">User</span>
+                    <button class="logout-btn" onclick="handleLogout()" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-content">
+
+            <!-- PROFILE BANNER -->
+            <div class="profile-banner" id="emp-profile-banner">
+                <div class="profile-banner-inner">
+                    <div class="profile-avatar-lg-wrap">
+                        <img id="emp-profile-photo" class="profile-avatar-lg" src="" alt="Profile Photo"
+                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Faculty&background=1e293b&color=60a5fa&size=128&bold=true'">
+                        <div class="profile-avatar-ring"></div>
+                    </div>
+                    <div class="profile-banner-info">
+                        <div class="profile-banner-name" id="emp-banner-name">–</div>
+                        <div class="profile-banner-role" id="emp-banner-role">–</div>
+                        <div class="profile-banner-email"><i class="fas fa-envelope"></i> <span id="emp-banner-email">–</span></div>
+                    </div>
+                    <div class="profile-banner-flair">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="emp-tabs-container">
+                <button class="emp-tab active" onclick="switchEmpTab('apply')">
+                    <i class="fas fa-plus-circle"></i> Apply Leave
+                </button>
+                <button class="emp-tab" onclick="switchEmpTab('status')">
+                    <i class="fas fa-history"></i> Leave Status
+                </button>
+                <button class="emp-tab" onclick="switchEmpTab('history')">
+                    <i class="fas fa-chart-pie"></i> My Leaves
+                </button>
+            </div>
+
+            <!-- TAB 1: Apply Form -->
+            <div id="emp-apply-content" class="tab-content active">
+                <div class="form-card">
+                    <div class="card-header">
+                        <h2>New Application</h2>
+                        <div class="status-indicator"></div>
+                    </div>
+                    
+                    <!-- Validation Error Container -->
+                    <div id="error-notification" class="error-notification" style="display:none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="error-message"></span>
+                        <button type="button" class="error-close" onclick="closeErrorNotification()"><i class="fas fa-times"></i></button>
+                    </div>
+                    
+                    <form id="leave-form" onsubmit="submitLeave(event)">
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Leave Type</label>
+                                <select id="leave-type" class="input-field select-field" onchange="calculateDuration(); handleLeaveTypeChange(); validateLeaveTypeEligibility()">
+                                    <option value="Casual Leave">Casual Leave (CL)</option>
+                                    <option value="Medical Leave">Medical Leave (ML)</option>
+                                    <option value="Earned Leave">Earned Leave (EL)</option>
+                                    <option value="Maternity Leave">Maternity Leave</option>
+                                    <option value="Academic">Academic (PhD/Research)</option>
+                                    <option value="Summer Leave">Summer Leave</option>
+                                    <option value="1-Hour Permission">1-Hour Permission</option>
+                                </select>
+                            </div>
+                            <div class="input-group checkbox-wrapper">
+                                <label class="half-day-toggle">
+                                    <input type="checkbox" id="half-day" onchange="toggleHalfDay()">
+                                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                                    <span class="toggle-label"><i class="fas fa-adjust"></i> Half Day</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- One-hour permission time slot -->
+                        <div id="one-hour-section" class="one-hour-section" style="display:none;">
+                            <p style="color:#94a3b8;font-size:0.9em;margin-bottom:10px;">
+                                <i class="fas fa-info-circle"></i> 1-Hour Permission (3:30 PM - 4:30 PM). Max 3 per month, salary cut after.
+                            </p>
+                            <div class="one-hour-info" id="one-hour-usage" style="padding:10px;background:#1e3a5f;border-left:3px solid #60a5fa;border-radius:6px;margin-bottom:10px;font-size:0.85em;">
+                                <span id="monthly-permission-count">Loading...</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Maternity Leave Alert -->
+                        <div id="maternity-alert" class="maternity-alert" style="display:none;background:rgba(59,130,246,0.1);border:1px solid #60a5fa;border-radius:8px;padding:10px;margin-bottom:15px;color:#93c5fd;font-size:0.85em;">
+                            <i class="fas fa-info-circle"></i> Maternity Leave: Reserved for female staff only, maximum 8 months duration.
+                        </div>
+                        
+                        <!-- Academic Leave Alert -->
+                        <div id="academic-alert" class="academic-alert" style="display:none;background:rgba(34,197,94,0.1);border:1px solid #22c55e;border-radius:8px;padding:10px;margin-bottom:15px;color:#86efac;font-size:0.85em;">
+                            <i class="fas fa-graduation-cap"></i> Academic Leave: No loss of pay applies to this leave type.
+                        </div>
+                        
+                        <!-- Summer Leave Alert -->
+                        <div id="summer-alert" class="summer-alert" style="display:none;background:rgba(251,146,60,0.1);border:1px solid #fb923c;border-radius:8px;padding:10px;margin-bottom:15px;color:#fed7aa;font-size:0.85em;">
+                            <i class="fas fa-sun"></i> <span id="summer-alert-text">Summer Leave: Available after 2 years of joining (max 2 weeks).</span>
+                        </div>
+
+                        <div class="half-day-section" id="half-day-options">
+                            <label class="section-label">Select Session Phase</label>
+                            <div class="radio-options">
+                                <label class="radio-box">
+                                    <input type="radio" name="session" value="Morning" checked>
+                                    <span class="radio-tile">
+                                        <i class="fas fa-sun" style="color: #fbbf24;"></i>
+                                        <div class="text-content">
+                                            <span class="title">Morning Session</span>
+                                            <span class="desc">09:00 AM - 01:00 PM</span>
+                                        </div>
+                                        <i class="fas fa-check-circle check-icon"></i>
+                                    </span>
+                                </label>
+                                <label class="radio-box">
+                                    <input type="radio" name="session" value="Evening">
+                                    <span class="radio-tile">
+                                        <i class="fas fa-moon" style="color: #60a5fa;"></i>
+                                        <div class="text-content">
+                                            <span class="title">Evening Session</span>
+                                            <span class="desc">02:00 PM - 05:00 PM</span>
+                                        </div>
+                                        <i class="fas fa-check-circle check-icon"></i>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- CL Balance Display -->
+                        <div id="cl-balance-bar" style="display:none;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:0.85em;color:#93c5fd;">
+                            <i class="fas fa-calendar-check"></i>
+                            <span id="cl-balance-text">Loading CL balance...</span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>From Date <span style="color:#ef4444;">*</span></label>
+                                <input type="date" id="from-date" class="input-field" required onchange="calculateDuration(); validateDates(); fetchCLBalance()">
+                            </div>
+                            <div class="input-group">
+                                <label>To Date <span style="color:#ef4444;">*</span></label>
+                                <input type="date" id="to-date" class="input-field" required onchange="calculateDuration(); validateDates()">
+                            </div>
+                        </div>
+
+                        <div class="form-row highlight-row">
+                             <div class="input-group">
+                                <label>Total Duration</label>
+                                <input type="text" id="duration" class="input-field readonly" readonly value="0 Days">
+                            </div>
+                             <div class="input-group full-width" id="substitution-group">
+                                <label style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span>Substitution Details</span>
+                                    <button type="button" onclick="addSubstitutionSlot()" style="background:none;border:1px dashed #334155;color:#60a5fa;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.8em;">
+                                        <i class="fas fa-plus"></i> Add More
+                                    </button>
+                                </label>
+                                <div id="substitution-slots" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="input-group full-width">
+                            <label>Reason for Leave</label>
+                            <textarea id="reason" class="input-field area-field" rows="3" placeholder="Please specify the reason..."></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <span>Submit Application</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 2: Leave Status List -->
+            <div id="emp-status-content" class="tab-content">
+                <div class="status-list-container" id="my-leaves-list">
+                    <div style="padding:30px;color:#64748b;text-align:center;">Loading your leaves...</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: My Leaves (Balance + History) -->
+            <div id="emp-history-content" class="tab-content">
+                <div id="emp-balance-grid" class="balance-summary-grid"></div>
+                <div class="panel-header" style="margin:18px 0 10px;">
+                    <h2 style="font-size:1rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;">Leave History</h2>
+                </div>
+                <div class="status-list-container" id="emp-history-list">
+                    <div style="padding:30px;color:#64748b;text-align:center;">Loading...</div>
+                </div>
+            </div>
+        </div>
+        </div><!-- end dash-main -->
+    </div>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <div class="dashboard-container" id="admin-view">
+        <div class="dash-main">
+        <div class="dash-header">
+            <div class="brand">FLAP <span class="badge" style="background: #ef4444;">ADMIN</span></div>
+            <div class="user-controls">
+                <span id="admin-display-name">Administrator</span>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-moon theme-icon"></i>
+                </button>
+                <button class="logout-btn" onclick="handleLogout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="dash-content">
+            <div class="admin-panel">
+                <div class="admin-nav">
+                    <button class="nav-item active" onclick="switchAdminView('requests')">Leave Requests</button>
+                    <button class="nav-item" onclick="switchAdminView('add-user')">Add Faculty</button>
+                    <button class="nav-item" onclick="switchAdminView('employees')">Employees</button>
+                    <button class="nav-item" onclick="switchAdminView('testing')" style="color:#f59e0b;border-color:#78350f;"><i class="fas fa-flask" style="margin-right:4px;"></i>Testing</button>
+                </div>
+
+                <div class="utility-bar" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+    <div class="search-wrapper" style="position: relative;">
+        <i class="fas fa-search" style="position: absolute; left: 10px; top: 10px; color: #64748b;"></i>
+        <input type="text" placeholder="Search by Faculty Name or ID..." style="padding: 8px 8px 8px 35px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; color: white; width: 250px;">
+    </div>
+
+    <button style="display: flex; align-items: center; gap: 8px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 15px; border-radius: 6px; cursor: pointer;">
+        <i class="fas fa-file-download"></i>
+        <span>Export CSV</span>
+    </button>
+</div>
+                <!-- VIEW 1: Admin Dashboard (Today Absent + LOP) -->
+                <div id="admin-requests-content" class="admin-view-content active">
+                    <div class="panel-header" style="margin-bottom:16px;">
+                        <h2>Today's Attendance</h2>
+                        <span id="today-date-label" style="color:#64748b;font-size:0.85em;"></span>
+                    </div>
+
+                    <!-- Today Absent -->
+                    <div style="margin-bottom:28px;">
+                        <h3 style="color:#f1f5f9;margin-bottom:12px;"><i class="fas fa-user-times" style="color:#ef4444;margin-right:8px;"></i>On Leave Today</h3>
+                        <div class="table-container" style="background:transparent;border-radius:12px;padding:16px;border:1px solid var(--border-color);overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;color:#cbd5e1;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid var(--border-color);text-align:left;">
+                                        <th style="padding:10px 8px;">Faculty</th>
+                                        <th style="padding:10px 8px;">Leave Type</th>
+                                        <th style="padding:10px 8px;">Dates</th>
+                                        <th style="padding:10px 8px;">Substitution Details</th>
+                                        <th style="padding:10px 8px;">LOP</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="today-absent-tbody">
+                                    <tr><td colspan="5" style="padding:20px;color:#64748b;text-align:center;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- LOP Records -->
+                    <div>
+                        <h3 style="color:#f1f5f9;margin-bottom:12px;"><i class="fas fa-rupee-sign" style="color:#f59e0b;margin-right:8px;"></i>Loss of Pay Records</h3>
+                        <div class="table-container" style="background:transparent;border-radius:12px;padding:16px;border:1px solid var(--border-color);overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;color:#cbd5e1;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid var(--border-color);text-align:left;">
+                                        <th style="padding:10px 8px;">Faculty</th>
+                                        <th style="padding:10px 8px;">Leave Dates</th>
+                                        <th style="padding:10px 8px;">LOP Days</th>
+                                        <th style="padding:10px 8px;">Amount (₹)</th>
+                                        <th style="padding:10px 8px;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lop-tbody">
+                                    <tr><td colspan="5" style="padding:20px;color:#64748b;text-align:center;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: Employees / Credentials -->
+                <div id="admin-employees-content" class="admin-view-content">
+                    <div class="panel-header">
+                        <h2>Employee Credentials</h2>
+                        <div style="font-size:0.8em;color:#94a3b8;">Login ID = Email Address</div>
+                    </div>
+
+                    <!-- Edit Modal (inline) -->
+                    <div id="emp-edit-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; justify-content:center; align-items:center; overflow-y:auto; padding:20px 0;">
+                        <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:30px; width:600px; max-width:95vw; position:relative;">
+                            <button onclick="closeEmpEdit()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;">&times;</button>
+                            <h3 style="margin:0 0 20px;color:white;">Edit Employee</h3>
+                            <input type="hidden" id="edit-emp-id">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Full Name</label>
+                                    <input type="text" id="edit-name" class="input-field" style="margin-top:4px;">
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Role</label>
+                                    <select id="edit-role" class="input-field select-field" style="margin-top:4px;">
+                                        <option>Assistant Professor</option>
+                                        <option>Associate Professor</option>
+                                        <option>Professor</option>
+                                        <option>Dy.HOD</option>
+                                        <option>HOD</option>
+                                        <option>Lab Assistant</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Gender</label>
+                                    <select id="edit-gender" class="input-field select-field" style="margin-top:4px;">
+                                        <option value="">--Select--</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Joining Date</label>
+                                    <input type="date" id="edit-joining" class="input-field" style="margin-top:4px;">
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Login ID (Email)</label>
+                                    <input type="email" id="edit-email" class="input-field" style="margin-top:4px;">
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Password</label>
+                                    <input type="text" id="edit-password" class="input-field" style="margin-top:4px;">
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Department</label>
+                                    <select id="edit-department" class="input-field select-field" style="margin-top:4px;">
+                                        <option value="Computer Science (CSE)">Computer Science (CSE)</option>
+                                        <option value="Information Technology (IT)">Information Technology (IT)</option>
+                                        <option value="Electronics (ECE)">Electronics (ECE)</option>
+                                        <option value="Mechanical (MECH)">Mechanical (MECH)</option>
+                                        <option value="Civil (CIVIL)">Civil (CIVIL)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Phone Number</label>
+                                    <input type="tel" id="edit-phone" class="input-field" placeholder="+91 98765 43210" style="margin-top:4px;">
+                                </div>
+                                <div class="input-group" style="grid-column:1/-1;">
+                                    <label style="color:#94a3b8;font-size:0.85em;">Reports To</label>
+                                    <input type="text" id="edit-reports-to" class="input-field" placeholder="e.g. Dr.T.Sudha Rani" style="margin-top:4px;">
+                                </div>
+                            </div>
+                            <button onclick="saveEmpEdit()" class="submit-btn" style="width:100%;margin-top:20px;">
+                                <span>Save Changes</span>
+                                <i class="fas fa-save"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container" style="background:transparent; border-radius:16px; padding:20px; border:1px solid var(--border-color); overflow-x:auto;">
+                        <table id="employees-table" style="width:100%; border-collapse:collapse; color:#cbd5e1;">
+                            <thead>
+                                <tr style="border-bottom:1px solid var(--border-color); text-align:left;">
+                                    <th style="padding:12px 8px;">#</th>
+                                    <th style="padding:12px 8px;">Name</th>
+                                    <th style="padding:12px 8px;">Role</th>
+                                    <th style="padding:12px 8px;">Login ID (Email)</th>
+                                    <th style="padding:12px 8px;">Password</th>
+                                    <th style="padding:12px 8px;">Gender</th>
+                                    <th style="padding:12px 8px;">Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-tbody">
+                                <tr><td colspan="6" style="padding:20px; color:#64748b;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: Add User -->
+                <div id="admin-add-user-content" class="admin-view-content">
+                    <div class="panel-header">
+                        <h2>Onboard New Faculty</h2>
+                    </div>
+                    
+                    <div class="add-user-form-container">
+                        <form id="add-user-form" onsubmit="submitAddUser(event)">
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>Full Name</label>
+                                    <input type="text" id="new-name" class="input-field" placeholder="e.g. Dr. John Doe" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Email Address (Login ID)</label>
+                                    <input type="email" id="new-email" class="input-field" placeholder="email@adityauniversity.in" required onchange="validateEmailField()" oninput="validateEmailField()">
+                                    <div id="email-error" style="display:none;color:#fca5a5;font-size:0.8em;margin-top:4px;">
+                                        <i class="fas fa-exclamation-circle"></i> Must end with @adityauniversity.in
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>Department</label>
+                                    <select id="new-dept" class="input-field select-field">
+                                        <option>Computer Science (CSE)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Designation</label>
+                                    <select id="new-designation" class="input-field select-field">
+                                        <option>Assistant Professor</option>
+                                        <option>Associate Professor</option>
+                                        <option>Professor</option>
+                                        <option>HOD</option>
+                                        <option>Dy.HOD</option>
+                                        <option>Lab Assistant</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>Gender</label>
+                                    <select id="new-gender" class="input-field select-field">
+                                        <option value="">--Select Gender--</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Joining Date</label>
+                                    <input type="date" id="new-joining" class="input-field">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>Reports To</label>
+                                    <input type="text" id="new-reports-to" class="input-field" placeholder="e.g. Dr.T.Sudha Rani">
+                                </div>
+                                <div class="input-group">
+                                    <label>Phone Number</label>
+                                    <input type="tel" id="new-phone" class="input-field" placeholder="+91 98765 43210" onchange="validatePhoneField()" oninput="validatePhoneField()">
+                                    <div id="phone-error" style="display:none;color:#fca5a5;font-size:0.8em;margin-top:4px;">
+                                        <i class="fas fa-exclamation-circle"></i> Phone number must be exactly 10 digits
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>Set Password</label>
+                                    <input type="text" id="new-password" class="input-field" placeholder="e.g. john@123" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group" style="flex:1;">
+                                    <label>Photo URL</label>
+                                    <input type="url" id="new-photo-url" class="input-field" placeholder="https://example.com/photo.jpg">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="submit-btn" style="background: linear-gradient(90deg, #10b981, #059669);">
+                                <span>Add Faculty Member</span>
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW: Testing Tools (Admin Only) -->
+                <div id="admin-testing-content" class="admin-view-content">
+                    <div class="panel-header" style="margin-bottom:16px;">
+                        <h2 style="color:#f59e0b;"><i class="fas fa-flask" style="margin-right:8px;"></i>Testing Tools</h2>
+                        <span style="color:#64748b;font-size:0.82em;">For development/testing only &mdash; not visible in production</span>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div style="background:#1c0a0a;border:1px solid #7f1d1d;border-radius:12px;padding:20px;margin-bottom:24px;">
+                        <h3 style="color:#ef4444;margin:0 0 8px;"><i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>Danger Zone</h3>
+                        <p style="color:#94a3b8;font-size:0.85em;margin:0 0 14px;">This action is irreversible. Use only for testing.</p>
+                        <button onclick="resetAllLeaves()" style="background:#7f1d1d;border:1px solid #ef4444;color:#fca5a5;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:0.9em;">
+                            <i class="fas fa-trash-alt" style="margin-right:6px;"></i>Delete ALL Leave Records
+                        </button>
+                    </div>
+
+                    <!-- All Leaves Table -->
+                    <h3 style="color:#f1f5f9;margin-bottom:12px;">All Leave Records</h3>
+                    <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+                        <div style="overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;color:#cbd5e1;">
+                                <thead style="background:#1e293b;">
+                                    <tr>
+                                        <th style="padding:12px 10px;text-align:left;">Faculty</th>
+                                        <th style="padding:12px 10px;text-align:left;">Type</th>
+                                        <th style="padding:12px 10px;text-align:left;">From</th>
+                                        <th style="padding:12px 10px;text-align:left;">To</th>
+                                        <th style="padding:12px 10px;text-align:left;">Status</th>
+                                        <th style="padding:12px 10px;text-align:left;">LOP?</th>
+                                        <th style="padding:12px 10px;text-align:center;">Delete</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="testing-leaves-tbody">
+                                    <tr><td colspan="7" style="padding:20px;color:#64748b;text-align:center;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        </div><!-- end dash-main -->
+    </div>
+    <!-- HOD / Dy.HOD DASHBOARD VIEW -->
+    <div class="dashboard-container" id="hod-view">
+        <div class="dash-main">
+        <div class="dash-header">
+            <div class="brand">FLAP <span class="badge" style="background: #3b82f6;" id="hod-badge">Head Of Dept.</span></div>
+            <div class="user-controls">
+                <img id="hod-avatar-sm" class="user-avatar-sm" src="" alt="Profile Photo">
+                <span id="hod-display-name">Head of Department</span>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-moon theme-icon"></i>
+                </button>
+                <button class="logout-btn" onclick="handleLogout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="dash-content">
+
+            <!-- HOD PROFILE BANNER -->
+            <div class="profile-banner profile-banner-hod" id="hod-profile-banner">
+                <div class="profile-banner-inner">
+                    <div class="profile-avatar-lg-wrap">
+                        <img id="hod-profile-photo" class="profile-avatar-lg profile-avatar-hod" src="" alt="Profile Photo"
+                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=HOD&background=0f172a&color=3b82f6&size=128&bold=true'">
+                        <div class="profile-avatar-ring profile-avatar-ring-hod"></div>
+                    </div>
+                    <div class="profile-banner-info">
+                        <div class="profile-banner-name" id="hod-banner-name">–</div>
+                        <div class="profile-banner-role profile-banner-role-hod" id="hod-banner-role">–</div>
+                        <div class="profile-banner-email"><i class="fas fa-envelope"></i> <span id="hod-banner-email">–</span></div>
+                    </div>
+                    <div class="profile-banner-flair profile-banner-flair-hod">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <!-- HOD Navigation -->
+                <div class="admin-nav">
+                    <button class="nav-item active" onclick="switchHodView('dashboard')">Dashboard</button>
+                    <button class="nav-item" onclick="switchHodView('approvals')">Approvals</button>
+                    <button class="nav-item" onclick="switchHodView('apply-leave')">Apply Leave</button>
+                    <button class="nav-item" onclick="switchHodView('my-leaves')">My Leaves</button>
+                </div>
+
+                <!-- VIEW 1: Dashboard Stats -->
+                <div id="hod-dashboard-content" class="hod-view-content active">
+                    <div class="panel-header">
+                        <h2>Department Overview</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Pending Requests</div>
+                            <div class="stat-icon" style="color: #facc15;"><i class="fas fa-clock"></i></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">45</div>
+                            <div class="stat-label">Approved This Month</div>
+                            <div class="stat-icon" style="color: #10b981;"><i class="fas fa-check-circle"></i></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">On Leave Today</div>
+                            <div class="stat-icon" style="color: #3b82f6;"><i class="fas fa-user-clock"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: Approvals (Approve/Reject) -->
+                <div id="hod-approvals-content" class="hod-view-content">
+                    <div class="panel-header">
+                        <h2>Pending Approvals</h2>
+                    </div>
+                    <div class="requests-grid" id="hod-approvals-grid">
+                        <div style="padding:30px;color:#64748b;text-align:center;">Loading...</div>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: Apply Leave -->
+                <div id="hod-apply-content" class="hod-view-content">
+                    <div class="panel-header">
+                        <h2>Apply for Leave</h2>
+                    </div>
+                    <div class="add-user-form-container">
+                        <form id="hod-leave-form" onsubmit="submitHodLeave(event)">
+
+                            <div id="hod-error-notification" class="error-notification" style="display:none;">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span id="hod-error-message"></span>
+                                <button type="button" class="error-close" onclick="document.getElementById('hod-error-notification').style.display='none'"><i class="fas fa-times"></i></button>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>Leave Type</label>
+                                    <select id="hod-leave-type" class="input-field select-field" onchange="handleHodLeaveTypeChange()">
+                                        <option value="Casual Leave">Casual Leave (CL)</option>
+                                        <option value="Medical Leave">Medical Leave (ML)</option>
+                                        <option value="Earned Leave">Earned Leave (EL)</option>
+                                        <option value="Maternity Leave">Maternity Leave</option>
+                                        <option value="Academic">Academic (PhD/Research)</option>
+                                        <option value="Summer Leave">Summer Leave</option>
+                                        <option value="1-Hour Permission">1-Hour Permission</option>
+                                    </select>
+                                </div>
+                                <div class="input-group checkbox-wrapper">
+                                    <label class="half-day-toggle">
+                                        <input type="checkbox" id="hod-half-day" onchange="toggleHodHalfDay()">
+                                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                                        <span class="toggle-label"><i class="fas fa-adjust"></i> Half Day</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- One-hour permission info -->
+                            <div id="hod-one-hour-section" style="display:none;margin-bottom:10px;">
+                                <p style="color:#94a3b8;font-size:0.9em;margin-bottom:6px;">
+                                    <i class="fas fa-info-circle"></i> 1-Hour Permission (3:30 PM – 4:30 PM). Max 3 per month, salary cut after.
+                                </p>
+                            </div>
+
+                            <!-- Maternity alert -->
+                            <div id="hod-maternity-alert" style="display:none;background:rgba(59,130,246,0.1);border:1px solid #60a5fa;border-radius:8px;padding:10px;margin-bottom:12px;color:#93c5fd;font-size:0.85em;">
+                                <i class="fas fa-info-circle"></i> Maternity Leave: Reserved for female staff only, maximum 8 months duration.
+                            </div>
+
+                            <!-- Academic alert -->
+                            <div id="hod-academic-alert" style="display:none;background:rgba(34,197,94,0.1);border:1px solid #22c55e;border-radius:8px;padding:10px;margin-bottom:12px;color:#86efac;font-size:0.85em;">
+                                <i class="fas fa-graduation-cap"></i> Academic Leave: No loss of pay applies to this leave type.
+                            </div>
+
+                            <!-- Summer alert -->
+                            <div id="hod-summer-alert" style="display:none;background:rgba(251,146,60,0.1);border:1px solid #fb923c;border-radius:8px;padding:10px;margin-bottom:12px;color:#fed7aa;font-size:0.85em;">
+                                <i class="fas fa-sun"></i> Summer Leave: Available after 2 years of joining (max 2 weeks).
+                            </div>
+
+                            <!-- Half-day session selector -->
+                            <div class="half-day-section" id="hod-half-day-options">
+                                <label class="section-label">Select Session Phase</label>
+                                <div class="radio-options">
+                                    <label class="radio-box">
+                                        <input type="radio" name="hod-session" value="Morning" checked>
+                                        <span class="radio-tile">
+                                            <i class="fas fa-sun" style="color:#fbbf24;"></i>
+                                            <div class="text-content">
+                                                <span class="title">Morning Session</span>
+                                                <span class="desc">09:00 AM – 01:00 PM</span>
+                                            </div>
+                                            <i class="fas fa-check-circle check-icon"></i>
+                                        </span>
+                                    </label>
+                                    <label class="radio-box">
+                                        <input type="radio" name="hod-session" value="Evening">
+                                        <span class="radio-tile">
+                                            <i class="fas fa-moon" style="color:#60a5fa;"></i>
+                                            <div class="text-content">
+                                                <span class="title">Evening Session</span>
+                                                <span class="desc">02:00 PM – 05:00 PM</span>
+                                            </div>
+                                            <i class="fas fa-check-circle check-icon"></i>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label>From Date <span style="color:#ef4444;">*</span></label>
+                                    <input type="date" id="hod-from-date" class="input-field" required onchange="calcHodDuration()">
+                                </div>
+                                <div class="input-group">
+                                    <label>To Date <span style="color:#ef4444;">*</span></label>
+                                    <input type="date" id="hod-to-date" class="input-field" required onchange="calcHodDuration()">
+                                </div>
+                            </div>
+
+                            <div class="form-row highlight-row">
+                                <div class="input-group">
+                                    <label>Total Duration</label>
+                                    <input type="text" id="hod-duration" class="input-field readonly" readonly value="0 Days">
+                                </div>
+                                <div class="input-group full-width" id="hod-substitution-group">
+                                    <label style="display:flex;justify-content:space-between;align-items:center;">
+                                        <span>Substitution Details</span>
+                                        <button type="button" onclick="addHodSubstitutionSlot()" style="background:none;border:1px dashed #334155;color:#60a5fa;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.8em;">
+                                            <i class="fas fa-plus"></i> Add More
+                                        </button>
+                                    </label>
+                                    <div id="hod-substitution-slots" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="input-group full-width">
+                                <label>Reason for Leave</label>
+                                <textarea id="hod-reason" class="input-field area-field" rows="3" placeholder="Please specify the reason..."></textarea>
+                            </div>
+
+                            <button type="submit" class="submit-btn" style="background: linear-gradient(90deg, #3b82f6, #1d4ed8);">
+                                <span>Submit Application</span>
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW 4: My Leaves (Balance + History) -->
+                <div id="hod-history-content" class="hod-view-content">
+                    <div id="hod-balance-grid" class="balance-summary-grid"></div>
+                    <div class="panel-header" style="margin:18px 0 10px;">
+                        <h2 style="font-size:1rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;">Leave History</h2>
+                    </div>
+                    <div class="status-list-container" id="hod-history-list">
+                        <div style="padding:30px;color:#64748b;text-align:center;">Loading...</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        </div><!-- end dash-main -->
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="auth-modal" class="modal-wrap">
+        <div class="login-card">
+            <button class="close-modal" onclick="toggleModal(false)">&times;</button>
+            <h2>welcome Back</h2>
+            <div class="input-group">
+                <input type="text" id="username" class="input-field" placeholder="Username">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" class="input-field" placeholder="Password">
+            </div>
+            <button class="auth-btn" onclick="handleLogin()">Login</button>
+            <div id="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- WELCOME TRANSITION SCREEN -->
+    <div id="welcome-screen">
+        <h1 id="greeting-text" class="welcome-text"></h1>
+        <div class="init-text">Loading...</div>
+    </div>
+
+    <!-- GLOBAL FOOTER -->
+    <footer id="site-footer">
+        <span class="footer-brand">FLAP</span>
+        <span class="footer-sep">&middot;</span>
+        <span>Faculty Leave Approval Platform</span>
+        <span class="footer-sep">&middot;</span>
+        <span>&copy; <span id="footer-year"></span> All rights reserved.</span>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
